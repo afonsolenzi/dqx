@@ -53,7 +53,7 @@ def generate_quality_checks(
     non_negative_columns: Optional[List[str]] = None,
     non_positive_columns: Optional[List[str]] = None,
     sample_size: int = 10,
-    return_yaml_string: bool = False
+    return_yaml_string: bool = True
 ) -> Dict:
     """
     Automatically generate DQX quality checks based on DataFrame schema.
@@ -371,13 +371,14 @@ def _detect_timestamp_format(df: DataFrame, column: str) -> Optional[str]:
 # COMMAND ----------
 
 # Load a table
-df = spark.table("hive_metastore.dbt_dev_raw.raw_orders")
+table = f'''samples.bakehouse.media_customer_reviews'''
+df = spark.table(table)
 
 # Generate checks (auto-detects ID and string columns)
-checks = generate_quality_checks(df)
+checks = generate_quality_checks(df,timestamp_columns=["review_date"],)
 
 # View as YAML
-print(yaml.dump(checks, default_flow_style=False))
+print(checks)
 
 # COMMAND ----------
 
